@@ -377,7 +377,7 @@ function txnTable(list){
     <td><span class="src">${t.source==='visa'?'Visa':'STCU'}</span> ${esc(prettyDesc(t.desc))}${t.detail?`<div class="detail">${esc(t.detail)}</div>`:''}</td>
     <td>${t.status==='review'?'<a href="#" data-go="review">Needs your call</a>':`<select data-edit="${t.id}" data-field="cat">${catOptions(t.cat)}</select>`}</td>
     <td>${t.status==='review'||kind!=='spend'?`<span class="pill x">${kind==='income'?'Income':kind==='transfer'?'Transfer':'—'}</span>`:coSeg(t)}</td>
-    <td class="n ${t.amount>0?'pos':''}">${money(t.amount,true)}</td></tr>`}).join('')}</tbody></table></div>`;
+    <td class="n ${t.amount>0?'pos':''}">${money(t.amount,true)}</td></tr>`}).join('')}${(filt.cat||filt.co||filt.q)?(()=>{const sum=list.reduce((s,t)=>s+t.amount,0);return `<tr class="total"><td colspan="4">Total of ${list.length} filtered transaction${list.length>1?'s':''}</td><td class="n">${money(sum,true)}</td></tr>`})():''}</tbody></table></div>`;
 }
 function coSeg(t){const co=t.co||catDefault(t.cat);return `<span class="seg">${['Critical','Optional','Not budgeted'].map(c=>`<button class="${co===c?'on':''}" data-co="${t.id}" data-val="${c}" title="${c==='Not budgeted'?'One-off: keep out of the budget totals':''}">${c==='Not budgeted'?'Skip':c}</button>`).join('')}</span>`}
 function prettyDesc(d){return d.replace(/^Purchase\s+/i,'').replace(/\s*,\s*\d+.*?,\s*/, ', ').replace(/\s+ID\w+$/,'')}
