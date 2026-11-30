@@ -63,6 +63,11 @@ tr.total td{font-weight:650;background:var(--surface2)}
 .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid}
 .pill.Critical{color:var(--crit);border-color:var(--crit)}
 .pill.Optional{color:var(--opt);border-color:var(--opt)}
+.pivot{font-size:13px}
+.pivot th,.pivot td{padding:6px 5px}
+.pivot th:first-child,.pivot td:first-child{position:sticky;left:0;background:var(--surface);white-space:nowrap;padding-left:10px;z-index:1}
+.pivot th:first-child{background:var(--surface2)}
+.pivot .pill{font-size:10px;padding:0 5px;margin-left:3px}
 .pill.Not{color:var(--ink3);border-color:var(--line)} .pill.x{color:var(--ink3);border-color:var(--line)}
 .detail{color:var(--ink2);font-size:13px;margin-top:2px}
 .src{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em}
@@ -388,9 +393,10 @@ function viewYTD(){
   h+=`<tr class="total"><td>YTD (${n} mo)</td><td class="n">${money(tot.income)}</td><td class="n">${money(tot.Critical)}</td><td class="n">${vs(tot.Critical,B.Critical*n)}</td><td class="n">${money(tot.Optional)}</td><td class="n">${vs(tot.Optional,B.Optional*n)}</td><td class="n">${money(tot.income-tot.Critical-tot.Optional,true)}</td></tr></tbody></table></div></section>`;
   // category × month pivot
   const keys={}; Ts.forEach(T=>Object.entries(T.byCat).forEach(([k,v])=>keys[k]=(keys[k]||0)+v));
+  const whole=v=>(v<0?'−':'')+'$'+Math.round(Math.abs(v)).toLocaleString('en-US');
   const ks=Object.keys(keys).sort((a,b)=>{const [,ca]=a.split('|'),[,cb]=b.split('|');return ca===cb?keys[b]-keys[a]:ca<cb?-1:1});
-  h+=`<section><h2>Category by month</h2><div class="scroll"><table><thead><tr><th>Category</th>${ym.map(m=>`<th class="n">${MONTHS[+m.slice(5)-1]}</th>`).join('')}<th class="n">YTD</th><th class="n">Avg/mo</th></tr></thead><tbody>`;
-  ks.forEach(k=>{const [c,co]=k.split('|');h+=`<tr><td>${esc(c)} <span class="pill ${co.split(' ')[0]}">${co==='Not budgeted'?'skip':co[0]}</span></td>${Ts.map(T=>`<td class="n">${T.byCat[k]?(T.byCat[k]<0?'−':'')+money(T.byCat[k]).replace('.00',''):'<span class="sub">—</span>'}</td>`).join('')}<td class="n"><b>${(keys[k]<0?'−':'')+money(keys[k])}</b></td><td class="n">${(keys[k]<0?'−':'')+money(keys[k]/n)}</td></tr>`});
+  h+=`<section><h2>Category by month</h2><div class="scroll"><table class="pivot"><thead><tr><th>Category</th>${ym.map(m=>`<th class="n">${MONTHS[+m.slice(5)-1]}</th>`).join('')}<th class="n">YTD</th><th class="n">Avg/mo</th></tr></thead><tbody>`;
+  ks.forEach(k=>{const [c,co]=k.split('|');h+=`<tr><td>${esc(c)} <span class="pill ${co.split(' ')[0]}">${co==='Not budgeted'?'skip':co[0]}</span></td>${Ts.map(T=>`<td class="n">${T.byCat[k]?whole(T.byCat[k]):'<span class="sub">—</span>'}</td>`).join('')}<td class="n"><b>${whole(keys[k])}</b></td><td class="n">${whole(keys[k]/n)}</td></tr>`});
   return h+'</tbody></table></div></section>';
 }
 function viewReview(){
