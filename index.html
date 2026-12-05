@@ -68,6 +68,7 @@ tr.total td{font-weight:650;background:var(--surface2)}
 .pivot th:first-child,.pivot td:first-child{position:sticky;left:0;background:var(--surface);white-space:nowrap;padding-left:10px;z-index:1}
 .pivot th:first-child{background:var(--surface2)}
 .pivot .pill{font-size:10px;padding:0 5px;margin-left:3px}
+.lastimp{font-size:13px;color:var(--ink2);background:var(--surface2);border-radius:7px;padding:6px 9px;margin:2px 0 10px;line-height:1.5}
 .pill.Not{color:var(--ink3);border-color:var(--line)} .pill.x{color:var(--ink3);border-color:var(--line)}
 .detail{color:var(--ink2);font-size:13px;margin-top:2px}
 .src{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em}
@@ -413,15 +414,21 @@ function viewReview(){
       <button class="btn primary small" data-rsave="${t.id}">Save</button></div></div>`}
   return h+'</div>';
 }
+function lastInfo(dates){
+  const d=dates.filter(Boolean).sort().pop(); if(!d) return '<div class="lastimp">Nothing imported yet</div>';
+  const nice=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const next=new Date(Date.parse(d+'T12:00:00')+864e5).toISOString().slice(0,10);
+  return `<div class="lastimp">Have through <b>${nice(d)}</b><br>Next download from <b>${nice(next)}</b></div>`;
+}
 function viewImport(){
   const last=S.txns.length?S.txns.reduce((m,t)=>t.date>m?t.date:m,''):'';
   const start=last?new Date(Date.parse(last)-3*864e5).toISOString().slice(0,10):'';
   return `<div class="note">Each month: download the STCU and Amazon Visa CSVs, copy your Amazon order history and PayPal statement into Excel (or paste the text below), then import all four together. Duplicates are skipped automatically, so overlapping date ranges are fine.</div>
   <div class="grid cards imp">
-    <div class="card"><label>STCU checking CSV</label><input type="file" id="fStcu" accept=".csv"></div>
-    <div class="card"><label>Amazon Visa (Chase) CSV</label><input type="file" id="fVisa" accept=".csv"></div>
-    <div class="card"><label>Amazon order history</label><input type="file" id="fAmz" accept=".xlsx,.xls,.csv,.txt"><div class="sub" style="margin:6px 0 4px">or paste the page text</div><textarea id="tAmz"></textarea></div>
-    <div class="card"><label>PayPal statement</label><input type="file" id="fPp" accept=".xlsx,.xls,.csv,.txt"><div class="sub" style="margin:6px 0 4px">or paste the statement text</div><textarea id="tPp"></textarea></div>
+    <div class="card"><label>STCU checking CSV</label>${lastInfo(S.txns.filter(t=>t.source==='stcu').map(t=>t.date))}<input type="file" id="fStcu" accept=".csv"></div>
+    <div class="card"><label>Amazon Visa (Chase) CSV</label>${lastInfo(S.txns.filter(t=>t.source==='visa').map(t=>t.date))}<input type="file" id="fVisa" accept=".csv"></div>
+    <div class="card"><label>Amazon order history</label>${lastInfo(S.orders.map(o=>o.date))}<input type="file" id="fAmz" accept=".xlsx,.xls,.csv,.txt"><div class="sub" style="margin:6px 0 4px">or paste the page text</div><textarea id="tAmz"></textarea></div>
+    <div class="card"><label>PayPal statement</label>${lastInfo(S.paypal.map(p=>p.date))}<input type="file" id="fPp" accept=".xlsx,.xls,.csv,.txt"><div class="sub" style="margin:6px 0 4px">or paste the statement text</div><textarea id="tPp"></textarea></div>
   </div>
   <div class="filters" style="margin-top:12px"><label class="sub">Only import from <input type="date" id="impStart" value="${start}"></label>
   <button class="btn primary" id="doImport">Import</button></div><div id="impResult"></div>`;
